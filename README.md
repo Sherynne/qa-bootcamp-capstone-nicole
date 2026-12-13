@@ -1,71 +1,76 @@
-# QA Bootcamp Week 2 Starter
+# Toolshop Search – QA Capstone
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
+Automated UI and API tests for product search and category filtering on the Toolshop practice site, written with Playwright and TypeScript.
 
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
+- **Site under test:** https://practicesoftwaretesting.com/
+- **API under test:** https://api.practicesoftwaretesting.com/
+- **Note:** the live site is used as a stand-in for release 2.4. Its footer shows v2.5, so results are conditional on the live site matching the intended release.
 
-There are no tests in this repo. You will write them during the week.
+## How to run the tests
 
-## Prerequisites
+From the project root:
 
-Install these before you start:
+```
+npm install
+npx playwright install chromium
+npx playwright test
+```
 
-- [Node.js](https://nodejs.org/) (the current LTS version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/)
+To run one file, for example the search-input tests with a visible browser:
 
-## Setup
+```
+npx playwright test tests/ui/search-input.spec.ts --headed
+```
 
-Run these steps in order from a terminal.
+The suite runs with one worker (`workers: 1` in `playwright.config.ts`). With four parallel workers the live site was slow enough to cause timeouts, so please don't raise it.
 
-1. Clone the repo and open the folder:
+## What the suite covers
 
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
+Eight automated tests, all read-only (nothing is created, changed or deleted), with test data discovered at runtime and no fixed waits:
 
-2. Install the dependencies:
+| Scenario | Type | What it checks |
+|---|---|---|
+| TS-06 | UI | Searching an exact product name returns exactly that product |
+| TS-07 | UI | Searching part of a name returns only products containing it |
+| TS-08 | UI | Searching in uppercase gives matching results (not case-sensitive) |
+| TS-09 | UI | A search with no matches shows no products and a no-results message |
+| TS-10 | UI | Searching with an empty box restores the full catalogue (known failure, DEF-01) |
+| TS-10b | UI | The X button restores the full catalogue (the workaround for DEF-01) |
+| TS-12 | API | `GET /products?by_category=<id>` returns only products in that category |
+| TS-31 | UI | Spaces around a search term are ignored |
 
-   ```bash
-   npm install
-   ```
+One scenario was also checked by hand: TS-10, which is how DEF-01 was confirmed.
 
-3. Install the Chromium browser for Playwright:
+Test files are in `tests/ui/` and `tests/api/`. UI locators live in a page object, `tests/Pages/HomePage.ts`.
 
-   ```bash
-   npx playwright install chromium
-   ```
+## What the suite does not cover
 
-4. Copy `.env.example` to `.env`:
+- **Price filtering (TS-01 to TS-05).** This is the highest-ranked risk in the test plan. It was deferred until the endpoint and parameters the page uses are confirmed.
+- Sorting by name and price, pagination, and combined search, category and price filters (TS-13 to TS-30, except TS-12).
+- Special characters, very long input, searching descriptions and performance (TS-11, TS-32, TS-33, TS-28).
+- Comparing UI results with API results.
+- Browsers other than Chromium, mobile and accessibility.
+- Most search tests use one term from one product, so they show the behaviour works for that case, not for every product.
 
-   ```bash
-   cp .env.example .env
-   ```
+Full details, risks and results are in [`docs/test-plan.md`](docs/test-plan.md).
 
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
+## Known defects (expected failures)
 
-5. Check that your setup works:
+| ID | Test | Summary |
+|---|---|---|
+| DEF-01 | TS-10 | After a search, clicking Search with the emptied search box keeps the previous results instead of showing the full catalogue. The X button restores the list. |
 
-   ```bash
-   npm run check
-   ```
+TS-10 is marked with `test.fail()`, so it is reported as an expected failure and the run stays green. When the site is fixed, the test will report an unexpected pass, which is the signal to remove `test.fail()` and close the defect. Because `test.fail()` accepts any failure, check that TS-10's failure output shows the list staying on one product and not a timeout.
 
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
+Full steps and evidence are in [`docs/defects.md`](docs/defects.md).
 
-> **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
+## Unfinished work
 
-## Folders
+There are no unfinished or half-written tests in this repository. Scenarios that were not run are listed in the test plan, not left as stub tests.
 
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Your Playwright tests. It is empty for now; you will add tests during the week. |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
+## Evidence and documents
 
-## Scripts
-
-- `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+- `screenshots/` – screenshots saved by the tests, the DEF-01 screenshots, and the TS-12 terminal output
+- `docs/test-plan.md` – scope, risks, scenarios, results
+- `docs/defects.md` – defect reports
+- `docs/ai-log.md` – how AI was used, and where it was wrong
