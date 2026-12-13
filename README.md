@@ -64,10 +64,6 @@ TS-10 is marked with `test.fail()`, so it is reported as an expected failure and
 
 Full steps and evidence are in [`docs/defects.md`](docs/defects.md).
 
-## Unfinished work
-
-There are no unfinished or half-written tests in this repository. Scenarios that were not run are listed in the test plan, not left as stub tests.
-
 ## Evidence and documents
 
 - `screenshots/` – screenshots saved by the tests, the DEF-01 screenshots, and the TS-12 terminal output
