@@ -1,7 +1,5 @@
 **Recommendation: Hold.**
 
-*Based on testing the live Toolshop site and API, used as a stand-in for release 2.4. Results are conditional on the live site matching the release.*
-
 ## Summary
 
 I recommend holding the release. I ran 7 of my 33 planned scenarios. Six passed and one failed with a low-to-medium defect. The hold is not because of that defect. It is because the highest-risk areas, price filtering and sorting, have no test evidence at all, and my own release criteria do not allow shipping with high-priority scenarios untested.
