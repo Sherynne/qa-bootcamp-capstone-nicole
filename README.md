@@ -11,7 +11,7 @@ Automated UI and API tests for product search and category filtering on the Tool
 From the project root:
 
 ```
-npm install
+npm ci
 npx playwright install chromium
 npx playwright test
 ```
